@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Secret Garden - Dessert</title>
+    <title>Secret Garden Dessert</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -12,18 +12,18 @@
             align-items: center;
             height: 100vh;
             margin: 0;
-            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
         }
         .loading {
             text-align: center;
-            padding: 20px;
         }
         .spinner {
-            border: 4px solid rgba(0, 0, 0, 0.1);
-            border-left-color: #000;
+            border: 4px solid rgba(255,255,255,0.3);
+            border-left-color: white;
             border-radius: 50%;
-            width: 40px;
-            height: 40px;
+            width: 50px;
+            height: 50px;
             animation: spin 1s linear infinite;
             margin: 0 auto 20px;
         }
@@ -35,109 +35,97 @@
 <body>
     <div class="loading">
         <div class="spinner"></div>
-        <p>Reindirizzamento a Secret Garden...</p>
-        <p>Ti stiamo portando alla sezione dessert!</p>
+        <h2>Secret Garden</h2>
+        <p>Ti portiamo ai dessert...</p>
     </div>
 
     <script>
-        // Reindirizza al menu completo
-        window.location.href = 'https://secretgarden.rchsmartorder.com/menu/listing';
-        
-        // Questo script verrà eseguito dopo che la pagina di Secret Garden si carica
-        // Dobbiamo aspettare che l'app Vue.js sia completamente caricata
+        // Reindirizza al menu
+        setTimeout(() => {
+            window.location.href = 'https://secretgarden.rchsmartorder.com/menu/listing';
+        }, 1000);
+
+        // Script che si attiva dopo il reindirizzamento
         window.addEventListener('load', function() {
-            console.log('Pagina caricata, cerco i dessert...');
+            console.log('Pagina Secret Garden caricata, cerco i dessert...');
             
-            // Funzione per cercare i dessert
-            function findAndScrollToDesserts() {
-                console.log('Cercando elementi dessert...');
+            let attempts = 0;
+            const maxAttempts = 15; // Aumentato a 15 tentativi
+            
+            function findDesserts() {
+                attempts++;
+                console.log(`Tentativo ${attempts}...`);
                 
-                // Termini di ricerca più completi
+                // CERCA PER TESTI SPECIFICI TROVATI NELLA TUA ANALISI
                 const searchTerms = [
-                    'dessert', 'desserts', 'dolci', 'dolce', 
-                    'Dessert', 'Desserts', 'Dolci', 'Dolce',
-                    'DESSERT', 'DESSERTS', 'DOLCI'
+                    'Dessert', 
+                    'Sweet Roll', 
+                    'Dessert confezionato Ad ra'
                 ];
+                
+                let found = false;
                 
                 // Cerca in tutti gli elementi
                 const allElements = document.querySelectorAll('*');
-                let foundElement = null;
                 
                 for (let element of allElements) {
-                    const text = element.textContent || element.innerText || '';
-                    const cleanText = text.trim();
+                    const text = element.textContent?.trim() || '';
                     
-                    if (cleanText) {
-                        for (let term of searchTerms) {
-                            if (cleanText.includes(term)) {
-                                // Verifica che sia un elemento visibile e non troppo grande
-                                const rect = element.getBoundingClientRect();
-                                if (rect.width > 0 && rect.height > 0 && cleanText.length < 100) {
-                                    foundElement = element;
-                                    console.log('Trovato:', cleanText);
-                                    break;
-                                }
-                            }
+                    for (let term of searchTerms) {
+                        if (text === term || text.includes(term)) {
+                            console.log(`Trovato: "${term}"`);
+                            
+                            // Scrolla all'elemento
+                            element.scrollIntoView({
+                                behavior: 'smooth',
+                                block: 'center',
+                                inline: 'center'
+                            });
+                            
+                            // Evidenzia l'elemento
+                            const originalBackground = element.style.backgroundColor;
+                            const originalOutline = element.style.outline;
+                            
+                            element.style.backgroundColor = '#FFD700';
+                            element.style.outline = '3px solid #FF6B6B';
+                            element.style.transition = 'all 0.5s ease';
+                            
+                            setTimeout(() => {
+                                element.style.backgroundColor = originalBackground;
+                                element.style.outline = originalOutline;
+                            }, 3000);
+                            
+                            found = true;
+                            return true;
                         }
-                        if (foundElement) break;
                     }
                 }
                 
-                if (foundElement) {
-                    // Scrolla all'elemento
-                    foundElement.scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'center',
-                        inline: 'nearest'
+                // Se non trova ancora, prova a scrollare progressivamente
+                if (!found && attempts < maxAttempts) {
+                    const scrollIncrement = (document.body.scrollHeight / maxAttempts) * attempts;
+                    window.scrollTo({
+                        top: scrollIncrement,
+                        behavior: 'smooth'
                     });
                     
-                    // Evidenzia
-                    foundElement.style.backgroundColor = '#fff3cd';
-                    foundElement.style.padding = '10px';
-                    foundElement.style.borderRadius = '5px';
-                    foundElement.style.transition = 'all 0.5s';
-                    
-                    setTimeout(() => {
-                        foundElement.style.backgroundColor = '';
-                        foundElement.style.padding = '';
-                        foundElement.style.borderRadius = '';
-                    }, 3000);
-                    
-                    return true;
+                    // Prova ancora dopo un breve delay
+                    setTimeout(findDesserts, 1000);
+                } else if (!found) {
+                    console.log('Dessert non trovati dopo tutti i tentativi');
+                    // Scrolla almeno in fondo come ultima risorsa
+                    window.scrollTo({
+                        top: document.body.scrollHeight,
+                        behavior: 'smooth'
+                    });
                 }
-                return false;
+                
+                return found;
             }
             
-            // Aspetta che l'app Vue sia completamente caricata
-            setTimeout(function() {
-                console.log('Inizio ricerca dessert...');
-                
-                // Primo tentativo
-                if (!findAndScrollToDesserts()) {
-                    console.log('Primo tentativo fallito, riprovo...');
-                    
-                    // Secondo tentativo dopo 2 secondi
-                    setTimeout(function() {
-                        if (!findAndScrollToDesserts()) {
-                            console.log('Secondo tentativo fallito, scroll generale...');
-                            
-                            // Scrolla gradualmente verso il basso
-                            let currentPosition = 0;
-                            const scrollInterval = setInterval(() => {
-                                currentPosition += 300;
-                                window.scrollTo(0, currentPosition);
-                                
-                                if (currentPosition > document.body.scrollHeight - 1000) {
-                                    clearInterval(scrollInterval);
-                                }
-                                
-                                // Continua a cercare durante lo scroll
-                                findAndScrollToDesserts();
-                            }, 300);
-                        }
-                    }, 2000);
-                }
-            }, 5000); // Aspetta 5 secondi per l'app Vue
+            // Inizia la ricerca dopo un delay più lungo (8 secondi)
+            // per dare tempo a Vue.js di caricare completamente
+            setTimeout(findDesserts, 8000);
         });
     </script>
 </body>
